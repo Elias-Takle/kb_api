@@ -93,6 +93,31 @@ CREATE INDEX "documents_document_category_id_99a4d66f" ON "documents_document" (
 - `ManyToManyField` creates the join table `documents_document_tags` with a
   UNIQUE (document_id, tag_id) constraint.
 
+
+
+
+  ## Database seeding
+
+A management command generates sample data:
+
+```bash
+python manage.py seed_data --clear
+```
+
+| Option | Meaning |
+|---|---|
+| `--count N` | Number of documents to create (default 1000) |
+| `--clear` | Delete all existing documents first |
+
+It creates 8 categories, 12 tags, 5 authors (`seed_author_1` to
+`seed_author_5`, password `seedpass123`, for development only), and
+1,000 documents with random categories, tags, authors, view counts, and
+published status. Categories, tags, and authors use `get_or_create`, so
+re-running never duplicates them. Documents are inserted with
+`bulk_create` for speed.
+
+The command lives in `documents/management/commands/seed_data.py`.
+
 ## Sections coming in later tasks
 Models, migrations, admin, seeding, ORM practice, query optimization,
 Debug Toolbar screenshots.
