@@ -118,6 +118,38 @@ re-running never duplicates them. Documents are inserted with
 
 The command lives in `documents/management/commands/seed_data.py`.
 
+
+## ORM practice
+
+All 14 queries are in `orm_practice.py` (project root). Run:
+
+```bash
+python manage.py seed_data --clear
+python orm_practice.py
+```
+
+| # | Requirement | ORM |
+|---|---|---|
+| 1 | All documents | `Document.objects.all()` |
+| 2 | Published | `filter(is_published=True)` |
+| 3 | Unpublished | `filter(is_published=False)` |
+| 4 | Title contains "Django" | `filter(title__icontains="Django")` |
+| 5 | Latest 10 | `order_by("-created_at", "-id")[:10]` |
+| 6 | More than 100 views | `filter(views__gt=100)` |
+| 7 | By category | `filter(category=category)` |
+| 8 | Zero views | `filter(views=0)` |
+| 9 | Count published | `filter(is_published=True).count()` |
+| 10 | Categories with more than 5 documents | `annotate(Count("documents")).filter(...__gt=5)` |
+| 11 | Title OR body search | `Q(title__icontains=...) \| Q(body__icontains=...)` |
+| 12 | Safe view increment | `update(views=F("views") + 1)` |
+| 13 | Total and average views | `aggregate(Count("id"), Avg("views"))` |
+| 14 | Documents per category | `annotate(Count("documents"))` |
+
+Notes:
+- QuerySets are lazy: SQL runs only when the results are needed.
+- `F()` makes the database do the arithmetic, which avoids lost updates.
+- `aggregate()` returns one summary; `annotate()` adds a value to each row.
+
 ## Sections coming in later tasks
 Models, migrations, admin, seeding, ORM practice, query optimization,
 Debug Toolbar screenshots.
