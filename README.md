@@ -150,6 +150,37 @@ Notes:
 - `F()` makes the database do the arithmetic, which avoids lost updates.
 - `aggregate()` returns one summary; `annotate()` adds a value to each row.
 
+
+## Query optimization (N+1 problem)
+
+Two views list 100 documents and read each document's author, category, and tags:
+
+| URL | View | Technique |
+|---|---|---|
+| `/unoptimized/` | `document_list_unoptimized` | none (N+1 problem) |
+| `/optimized/` | `document_list_optimized` | `select_related` + `prefetch_related` |
+
+Each page shows its own query count. Run `python query_report.py` to
+regenerate `docs/query_report.md`.
+
+| Implementation | Query Count |
+|---|---|
+| Without optimization | (your result, expected 301) |
+| With optimization | (your result, expected 2) |
+
+**Why the number changed:**
+- Without optimization: 1 query for the documents, then 100 for authors,
+  100 for categories, and 100 for tags (1 + 100 + 100 + 100). Every access
+  to a related object that was not loaded runs a new query.
+- With `select_related("author", "category")`, the author and category come
+  in the same query through a SQL JOIN.
+- With `prefetch_related("tags")`, one extra query loads the tags for all
+  100 documents, and Django matches them in Python.
+- The unoptimized count grows with the number of documents. The optimized
+  count stays at 2.
+
+(Debug Toolbar screenshots are added in Task 8.)
+
 ## Sections coming in later tasks
 Models, migrations, admin, seeding, ORM practice, query optimization,
 Debug Toolbar screenshots.
