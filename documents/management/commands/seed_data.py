@@ -75,6 +75,12 @@ BODY_SENTENCES = [
     "Performance problems are easier to fix once you measure them.",
     "Never store secrets such as passwords or keys in your repository.",
 ]
+DIFFICULTIES = ["beginner", "intermediate", "advanced"]
+
+KEYWORDS = [
+    "python", "django", "orm", "sql", "postgres", "api", "rest", "auth",
+    "testing", "git", "docker", "performance", "security", "models",
+]
 
 
 class Command(BaseCommand):
@@ -140,9 +146,10 @@ class Command(BaseCommand):
 
         for i in range(start + 1, start + count + 1):
             topic, category_name = random.choice(TOPICS)
-            title = random.choice(TITLE_TEMPLATES).format(t=topic)
-            # SlugField allows 50 characters, so shorten and add the number
-            slug = f"{slugify(title)[:40]}-{i}"
+            base_title = random.choice(TITLE_TEMPLATES).format(t=topic)
+            # Number in the title keeps (author, title) unique
+            title = f"{base_title} #{i}"
+            slug = f"{slugify(base_title)[:36]}-{i}"
             body = " ".join(random.sample(BODY_SENTENCES, k=5))
 
             documents.append(Document(
@@ -151,8 +158,13 @@ class Command(BaseCommand):
                 body=body,
                 author=random.choice(authors),
                 category=categories[category_name],
-                is_published=random.random() < 0.7,        # about 70% published
+                is_published=random.random() < 0.7,
                 views=0 if random.random() < 0.25 else random.randint(1, 5000),
+                metadata={
+                    "difficulty": random.choice(DIFFICULTIES),
+                    "reading_minutes": random.randint(2, 20),
+                },
+                keywords=random.sample(KEYWORDS, k=3),
             ))
 
         # One INSERT for all documents instead of 1,000 separate ones

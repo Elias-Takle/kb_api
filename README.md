@@ -207,6 +207,23 @@ Setup in `config/settings.py`: `debug_toolbar` in `INSTALLED_APPS`, the
 - **Execution time:** each query has its own time, and many small queries add up.
 - **N+1:** one query for documents, then similar queries for each related object.
 - **Optimized:** one JOIN query plus one `IN (...)` query for tags.
-## Sections coming in later tasks
-Models, migrations, admin, seeding, ORM practice, query optimization,
-Debug Toolbar screenshots.
+## Optional challenges
+
+All six were added in migration `0002`. Demo: `python challenges_demo.py`.
+
+| # | Challenge | Implementation |
+|---|---|---|
+| 1 | JSONField | `Document.metadata` (difficulty, reading time) |
+| 2 | ArrayField | `Document.keywords` (list of strings) |
+| 3 | Full-text search | `SearchVector("title", "body")` + `SearchQuery` + `SearchRank` |
+| 4 | GIN index | `GinIndex(SearchVector(...), name="document_search_gin")` |
+| 5 | CheckConstraint | `document_views_gte_0`: views >= 0 |
+| 6 | UniqueConstraint | `unique_title_per_author`: (author, title) |
+
+Notes:
+- `django.contrib.postgres` is in `INSTALLED_APPS`.
+- The search query must use the same expression and `config="english"` as
+  the index, or PostgreSQL will not use it.
+- With 1,000 rows PostgreSQL prefers a Seq Scan; the demo disables it
+  temporarily to show that the GIN index is used.
+- The seed command adds a number to each title so the unique constraint holds.

@@ -1,4 +1,7 @@
 from django.conf import settings
+from django.contrib.postgres.fields import ArrayField
+from django.contrib.postgres.indexes import GinIndex
+from django.contrib.postgres.search import SearchVector
 from django.db import models
 
 
@@ -54,11 +57,30 @@ class Document(models.Model):
     )
     is_published = models.BooleanField(default=False)
     views = models.PositiveIntegerField(default=0)
+    metadata = models.JSONField(default=dict, blank=True)
+    keywords = ArrayField(
+        models.CharField(max_length=50),
+        default=list,
+        blank=True,
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ["-created_at"]
-
-    def __str__(self):
-        return self.title
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(views__gte=0),
+                name="document_views_gte_0",
+            ),
+            models.UniqueConstraint(
+                fields=["author", "title"],
+                name="unique_title_per_author",
+            ),
+        ]
+        indexes = [
+            GinIndex(
+                SearchVector("title", "body", config="english"),
+                name="document_search_gin",
+            ),
+        ]
