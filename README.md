@@ -179,8 +179,34 @@ regenerate `docs/query_report.md`.
 - The unoptimized count grows with the number of documents. The optimized
   count stays at 2.
 
-(Debug Toolbar screenshots are added in Task 8.)
+## Django Debug Toolbar
 
+Installed with `pip install django-debug-toolbar` (listed in `requirements.txt`).
+Setup in `config/settings.py`: `debug_toolbar` in `INSTALLED_APPS`, the
+`DebugToolbarMiddleware`, and `INTERNAL_IPS = ["127.0.0.1"]`. URLs are in
+`config/urls.py` under `__debug__/`. It only appears when `DEBUG=True`.
+
+### Results
+
+| | Unoptimized | Optimized |
+|---|---|---|
+| Queries | 301 | 2 |
+| Duplicate queries | 200 | 0 |
+| SQL time | 226.37ms | 26.80ms |
+
+### Screenshots
+![Unoptimized summary](docs/screenshots/unoptimized_sql_summary.png)
+![Unoptimized duplicates](docs/screenshots/unoptimized_duplicates.png)
+![Optimized summary](docs/screenshots/optimized_sql_summary.png)
+![Optimized queries](docs/screenshots/optimized_queries.png)
+
+### What the toolbar showed
+- **Inspect SQL:** the SQL panel lists every query with its text.
+- **Duplicates:** the unoptimized page repeats the same author and category
+  lookups, because there are only a few authors and categories for 100 documents.
+- **Execution time:** each query has its own time, and many small queries add up.
+- **N+1:** one query for documents, then similar queries for each related object.
+- **Optimized:** one JOIN query plus one `IN (...)` query for tags.
 ## Sections coming in later tasks
 Models, migrations, admin, seeding, ORM practice, query optimization,
 Debug Toolbar screenshots.
