@@ -227,3 +227,21 @@ Notes:
 - With 1,000 rows PostgreSQL prefers a Seq Scan; the demo disables it
   temporarily to show that the GIN index is used.
 - The seed command adds a number to each title so the unique constraint holds.
+
+## Django REST Framework
+
+Packages: `djangorestframework`, `django-filter`, `drf-spectacular`
+(all in `requirements.txt`).
+
+Configured in `config/settings.py`:
+- `REST_FRAMEWORK`: schema class, pagination class, filter backends
+- `SPECTACULAR_SETTINGS`: API title, description, version
+- `documents/pagination.py`: page size 10, `?page_size=` allowed, max 100
+
+| URL | Purpose |
+|---|---|
+| `/api/schema/` | OpenAPI schema |
+| `/api/docs/` | Swagger UI |
+| `/api-auth/login/` | Login for the browsable API |
+
+(Serializers and endpoints are added in the next tasks.)

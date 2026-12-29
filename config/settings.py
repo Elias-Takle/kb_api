@@ -40,6 +40,9 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     "django.contrib.postgres",
+    "rest_framework",
+    "django_filters",
+    "drf_spectacular",
     "debug_toolbar",
     "documents",
     
@@ -145,3 +148,28 @@ INTERNAL_IPS = ["127.0.0.1"]
 # Windows fix: some PCs serve .js files with the wrong type, which hides the toolbar
 import mimetypes
 mimetypes.add_type("application/javascript", ".js", True)
+
+
+REST_FRAMEWORK = {
+    # Documentation generator
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+
+    # Pagination: 10 per page, custom size allowed, max 100
+    "DEFAULT_PAGINATION_CLASS": "documents.pagination.StandardResultsPagination",
+    "PAGE_SIZE": 10,
+
+    # Filtering, searching, ordering available on every API view
+    "DEFAULT_FILTER_BACKENDS": [
+        "django_filters.rest_framework.DjangoFilterBackend",
+        "rest_framework.filters.SearchFilter",
+        "rest_framework.filters.OrderingFilter",
+    ],
+}
+
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Knowledge Base API",
+    "DESCRIPTION": "REST API for managing support documents, categories, and tags.",
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+}

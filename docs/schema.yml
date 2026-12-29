@@ -1,0 +1,7 @@
+openapi: 3.0.3
+info:
+  title: Knowledge Base API
+  version: 1.0.0
+  description: REST API for managing support documents, categories, and tags.
+paths: {}
+components: {}
