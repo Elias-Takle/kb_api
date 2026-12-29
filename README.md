@@ -244,4 +244,22 @@ Configured in `config/settings.py`:
 | `/api/docs/` | Swagger UI |
 | `/api-auth/login/` | Login for the browsable API |
 
-(Serializers and endpoints are added in the next tasks.)
+## Serializers
+
+All serializers are in `documents/serializers.py` and use `ModelSerializer`
+with explicit field lists.
+
+| Serializer | Fields | Notes |
+|---|---|---|
+| CategorySerializer | id, name, description, created_at | id and created_at are read-only |
+| TagSerializer | id, name | id is read-only |
+| DocumentSerializer | id, title, slug, body, author, category, category_name, tags, tag_names, is_published, views, metadata, keywords, created_at, updated_at | see below |
+
+Document serializer details:
+- **Read-only:** id, slug (generated from the title), views, author
+  (set from the logged-in user), created_at, updated_at.
+- **Relationships:** `category` and `tags` are written as ids. Responses also
+  include `category_name` and `tag_names`.
+- Unknown ids are rejected (`PrimaryKeyRelatedField` checks the queryset).
+- Only the author's username is exposed, never email or password.
+- Create and update are supported (`create()` adds a unique slug).
