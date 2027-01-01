@@ -20,6 +20,8 @@ class CategoryViewSet(viewsets.ModelViewSet):
 
     queryset = Category.objects.all()
     serializer_class = CategorySerializer
+    search_fields = ["name", "description"]     
+    ordering_fields = ["name", "created_at"]
 
 
 class TagViewSet(viewsets.ModelViewSet):
@@ -27,6 +29,9 @@ class TagViewSet(viewsets.ModelViewSet):
 
     queryset = Tag.objects.all()
     serializer_class = TagSerializer
+    search_fields = ["name"]                   
+    ordering_fields = ["name"]                  
+
 
 
 class DocumentViewSet(viewsets.ModelViewSet):
@@ -40,6 +45,18 @@ class DocumentViewSet(viewsets.ModelViewSet):
     )
     serializer_class = DocumentSerializer
     filterset_class = DocumentFilter
+    # Search: which columns `?search=` looks in (tags__name follows the ManyToMany)
+    search_fields = ["title", "body", "tags__name"]
+
+    # Ordering: which fields the client may sort by, and the default order
+    ordering_fields = ["title", "created_at", "views"]
+    ordering = ["-created_at"]
+
+    def filter_queryset(self, queryset):
+        queryset = super().filter_queryset(queryset)
+        # Tie-breaker: many documents share the same views (for example 0).
+        # Adding the id keeps the order stable, so pages never repeat or skip rows.
+        return queryset.order_by(*queryset.query.order_by, "pk")
 
     def perform_create(self, serializer):
         # The author is always the logged-in user, never taken from the JSON

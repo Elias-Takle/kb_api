@@ -333,3 +333,34 @@ Filters can be combined:
 - Invalid values (unknown category id, non-numeric `min_views`) return `400`.
 - `distinct=True` on the tag filter prevents duplicate rows.
 - Filtering happens before pagination, so `count` is the number of matches.
+
+## Search and Ordering
+
+Configured on `DocumentViewSet` in `documents/views.py`
+(`SearchFilter` and `OrderingFilter` are enabled globally in `settings.py`).
+
+**Search** (`?search=`): title, body, and tag name. Case-insensitive.
+Several words must all match somewhere. Duplicates are removed.
+
+```
+GET /api/documents/?search=django
+GET /api/documents/?search=django+basics
+```
+
+**Ordering** (`?ordering=`): `title`, `created_at`, `views`.
+Prefix with `-` for descending; combine with commas. Default is newest first.
+
+```
+GET /api/documents/?ordering=title
+GET /api/documents/?ordering=-views
+GET /api/documents/?ordering=-views,title
+```
+
+All options combine:
+`GET /api/documents/?search=django&is_published=true&ordering=-views&page=1`
+
+Notes:
+- Only fields listed in `ordering_fields` can be sorted; others are ignored.
+- The `id` is added as a final sort key so pagination stays stable when many
+  documents share the same value (for example 0 views).
+- Tags and categories also support `?search=` and `?ordering=name`.
