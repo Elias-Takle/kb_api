@@ -283,3 +283,35 @@ Rules are in `documents/serializers.py`.
   `{"title": ["Title must be at least 5 characters long."]}`
 - Invalid data never reaches the database.
 - Run the tests with `python manage.py test documents`.
+
+
+## CRUD API
+
+Built with `ModelViewSet` and a `DefaultRouter` (`documents/views.py`,
+`documents/urls.py`).
+
+| Method | Endpoint | Action | Status |
+|---|---|---|---|
+| GET | `/api/documents/` | List (paginated) | 200 |
+| POST | `/api/documents/` | Create | 201 |
+| GET | `/api/documents/<id>/` | Retrieve | 200 |
+| PUT | `/api/documents/<id>/` | Update whole record | 200 |
+| PATCH | `/api/documents/<id>/` | Update some fields | 200 |
+| DELETE | `/api/documents/<id>/` | Delete | 204 |
+
+The same six operations work on `/api/categories/` and `/api/tags/`.
+
+- **Permissions:** anyone can read; creating, updating, and deleting need a
+  login (session login in the browsable API, or Basic Auth with cURL/Postman).
+- The document `author` is set from the logged-in user.
+- Document queries use `select_related` and `prefetch_related`.
+- Invalid data returns `400`; unknown ids return `404`.
+
+### cURL examples
+```bash
+curl http://127.0.0.1:8000/api/documents/
+curl -u USER:PASSWORD -X POST http://127.0.0.1:8000/api/documents/ \
+  -H "Content-Type: application/json" \
+  -d '{"title": "My first API document", "body": "Hello"}'
+```
+(On Windows cmd, wrap the JSON in double quotes and escape inner quotes as `\"`.)

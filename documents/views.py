@@ -3,11 +3,51 @@ import time
 from django.db import connection
 from django.shortcuts import render
 from django.test.utils import CaptureQueriesContext
+from rest_framework import viewsets
 
-from .models import Document
+from .models import Category, Document, Tag
+from .serializers import CategorySerializer, DocumentSerializer, TagSerializer
 
 PAGE_SIZE = 100
 
+
+# =====================================================
+# Week 3: REST API ViewSets
+# =====================================================
+
+class CategoryViewSet(viewsets.ModelViewSet):
+    """Create, read, update, and delete categories."""
+
+    queryset = Category.objects.all()
+    serializer_class = CategorySerializer
+
+
+class TagViewSet(viewsets.ModelViewSet):
+    """Create, read, update, and delete tags."""
+
+    queryset = Tag.objects.all()
+    serializer_class = TagSerializer
+
+
+class DocumentViewSet(viewsets.ModelViewSet):
+    """Create, read, update, and delete documents."""
+
+    # Load related objects up front, so listing documents avoids the N+1 problem
+    queryset = (
+        Document.objects
+        .select_related("author", "category")
+        .prefetch_related("tags")
+    )
+    serializer_class = DocumentSerializer
+
+    def perform_create(self, serializer):
+        # The author is always the logged-in user, never taken from the JSON
+        serializer.save(author=self.request.user)
+
+
+# =====================================================
+# Week 2: query optimization demo pages (unchanged)
+# =====================================================
 
 def get_unoptimized_documents():
     """Plain query. Related objects are NOT loaded yet."""
