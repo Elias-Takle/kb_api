@@ -315,3 +315,21 @@ curl -u USER:PASSWORD -X POST http://127.0.0.1:8000/api/documents/ \
   -d '{"title": "My first API document", "body": "Hello"}'
 ```
 (On Windows cmd, wrap the JSON in double quotes and escape inner quotes as `\"`.)
+## Filtering
+
+Implemented with `django-filter` in `documents/filters.py` (`DocumentFilter`),
+connected to `DocumentViewSet` through `filterset_class`.
+
+| Parameter | Example | Meaning |
+|---|---|---|
+| `category` | `?category=1` | Documents in that category id |
+| `is_published` | `?is_published=true` | Published (`true`) or unpublished (`false`) |
+| `min_views` | `?min_views=100` | Documents with at least 100 views |
+| `tag` | `?tag=python` | Documents with a tag of that name (case-insensitive) |
+
+Filters can be combined:
+`GET /api/documents/?category=1&is_published=true&min_views=100`
+
+- Invalid values (unknown category id, non-numeric `min_views`) return `400`.
+- `distinct=True` on the tag filter prevents duplicate rows.
+- Filtering happens before pagination, so `count` is the number of matches.

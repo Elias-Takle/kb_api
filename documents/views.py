@@ -1,5 +1,5 @@
 import time
-
+from .filters import DocumentFilter
 from django.db import connection
 from django.shortcuts import render
 from django.test.utils import CaptureQueriesContext
@@ -39,6 +39,7 @@ class DocumentViewSet(viewsets.ModelViewSet):
         .prefetch_related("tags")
     )
     serializer_class = DocumentSerializer
+    filterset_class = DocumentFilter
 
     def perform_create(self, serializer):
         # The author is always the logged-in user, never taken from the JSON
