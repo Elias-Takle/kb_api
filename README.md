@@ -263,3 +263,23 @@ Document serializer details:
 - Unknown ids are rejected (`PrimaryKeyRelatedField` checks the queryset).
 - Only the author's username is exposed, never email or password.
 - Create and update are supported (`create()` adds a unique slug).
+## Validation
+
+Rules are in `documents/serializers.py`.
+
+| Field | Rule | Level |
+|---|---|---|
+| Document title | Cannot be empty | field |
+| Document title | At least 5 characters (after trimming spaces) | field |
+| Document body | Required when `is_published` is true | object |
+| Document category | Must reference an existing category | field |
+| Document tags | Every id must reference an existing tag | field |
+| Document title | One author cannot reuse a title | object |
+| Category / Tag name | Case-insensitive unique | field |
+
+- On PATCH, fields that are not sent keep their stored value, so a draft with
+  an empty body cannot be published by sending only `{"is_published": true}`.
+- Errors are returned per field, for example:
+  `{"title": ["Title must be at least 5 characters long."]}`
+- Invalid data never reaches the database.
+- Run the tests with `python manage.py test documents`.
