@@ -364,3 +364,34 @@ Notes:
 - The `id` is added as a final sort key so pagination stays stable when many
   documents share the same value (for example 0 views).
 - Tags and categories also support `?search=` and `?ordering=name`.
+## Pagination
+
+`documents/pagination.py` (`StandardResultsPagination`, based on
+`PageNumberPagination`), enabled for all list endpoints in `settings.py`.
+
+| Setting | Value |
+|---|---|
+| Type | Page number |
+| Default page size | 10 |
+| Custom page size | `?page_size=20` |
+| Maximum page size | 100 (larger values are reduced to 100) |
+
+```
+GET /api/documents/?page=2
+GET /api/documents/?page=1&page_size=20
+```
+
+Response shape:
+```json
+{
+  "count": 1000,
+  "next": "http://127.0.0.1:8000/api/documents/?page=2",
+  "previous": null,
+  "results": []
+}
+```
+
+- `count` is the number of documents that match the filters and search.
+- `next` and `previous` keep the other query parameters.
+- A page that does not exist returns `404`; an invalid `page_size` falls back to 10.
+- A page of documents uses 3 queries (count, documents with JOINs, tags).
